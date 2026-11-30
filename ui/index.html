@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get a Job Bro</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>
+    // Apply a saved Light/Dark override before first paint so there's no flash.
+    // With nothing saved, the page follows the system setting.
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) { }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <img class="brand-mark" src="/icon.svg" alt="" width="28" height="28">
+        <span class="name">Get a Job <i>Bro</i></span>
+      </div>
+      <nav class="seg" role="tablist" aria-label="Sections">
+        <button role="tab" data-action="tab" data-tab="jobs" aria-selected="true">Jobs <span class="count" id="count-jobs"></span></button>
+        <button role="tab" data-action="tab" data-tab="leads" aria-selected="false">Leads <span class="count" id="count-leads"></span></button>
+        <button role="tab" data-action="tab" data-tab="history" aria-selected="false">History <span class="count" id="count-history"></span></button>
+      </nav>
+      <div class="spacer"></div>
+      <button class="btn primary" id="run-btn" data-action="run" aria-label="Run a job hunt now"
+        data-tip="<b>Run a hunt now</b><br>Scrapes the job boards and scores new matches. Takes about 10–15 minutes.">
+        <svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 15.8"/><path d="M3 21v-5.2h5.2"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8.2"/><path d="M21 3v5.2h-5.2"/></svg>
+        <span class="hide-sm">Run hunt</span>
+      </button>
+      <div class="menu-wrap">
+        <button class="btn icon ghost" data-action="menu" aria-haspopup="true" aria-expanded="false" aria-label="Settings">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+        </button>
+        <div class="menu" id="menu" role="menu">
+          <div class="menu-label">Appearance</div>
+          <button role="menuitemradio" data-action="theme" data-theme-choice="system">
+            <svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>System
+            <svg class="i tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button role="menuitemradio" data-action="theme" data-theme-choice="light">
+            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light
+            <svg class="i tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button role="menuitemradio" data-action="theme" data-theme-choice="dark">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark
+            <svg class="i tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <hr>
+          <button role="menuitem" class="danger" data-action="stop">
+            <svg class="i" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>Stop server</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow" id="today"></div>
+      <h1 id="greeting">Hello.</h1>
+      <p class="lede" id="lede">Loading your matches…</p>
+      <div class="meta-row" id="meta-row"></div>
+    </section>
+
+    <section class="run-card" id="run-card" aria-live="polite">
+      <div class="run-head"><span class="spinner" style="color:var(--accent)"></span> Finding jobs for you<span class="sub" id="run-elapsed">0:00</span></div>
+      <div class="track"><div id="run-bar"></div></div>
+      <div class="steps">
+        <div class="step" id="step-1"><span class="dot"></span>Search plan</div>
+        <div class="step" id="step-2"><span class="dot"></span>Scraping boards</div>
+        <div class="step" id="step-3"><span class="dot"></span>Scoring matches</div>
+        <div class="step" id="step-4"><span class="dot"></span>Cover letters</div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <div id="view-jobs">
+      <section class="stats" id="stats"></section>
+      <section class="insights">
+        <div class="card chart-card">
+          <h3>Match scores</h3>
+          <div class="desc">How the scored jobs are spread. Jobs at 70 or above are worth your time.</div>
+          <div class="chart" id="chart-scores"></div>
+          <div class="chart-hint">Click a bar to see those jobs.</div>
+        </div>
+        <div class="card chart-card">
+          <h3>Where they came from</h3>
+          <div class="desc">Scored jobs by job board.</div>
+          <div class="hbars" id="chart-sources"></div>
+          <div class="chart-hint">Click a board to see its jobs.</div>
+        </div>
+      </section>
+
+      <div class="section-head" id="matches-head"><h2>Your matches</h2><span class="sub" id="jobs-sub"></span></div>
+      <div class="toolbar">
+        <label class="search">
+          <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+          <input id="q" type="search" placeholder="Search role, company, city…" autocomplete="off" aria-label="Search jobs">
+          <span class="kbd hide-sm">/</span>
+        </label>
+        <div class="chips" id="verdict-chips"></div>
+        <div class="right">
+          <select class="select" id="status-filter" aria-label="Status">
+            <option value="todo">To do</option>
+            <option value="all">All statuses</option>
+            <option value="applied">Applied</option>
+            <option value="skipped">Skipped</option>
+          </select>
+          <select class="select" id="sort" aria-label="Sort">
+            <option value="score">Best match</option>
+            <option value="fresh">Newest</option>
+            <option value="company">Company A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="focus-row" id="focus-row"></div>
+      <div class="list" id="jobs-list"></div>
+    </div>
+
+    <!-- LEADS -->
+    <div id="view-leads" hidden>
+      <div class="section-head" style="margin-top:6px"><h2>Leads</h2><span class="sub">Postings we couldn’t score automatically. Worth a quick look by hand.</span></div>
+      <div class="toolbar">
+        <div class="chips">
+          <button class="chip" id="leads-hide" data-action="leads-hide" aria-pressed="true">Hide reviewed</button>
+        </div>
+        <div class="right"><span class="sub" style="color:var(--muted);font-size:13px" id="leads-sub"></span></div>
+      </div>
+      <div class="list" id="leads-list"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="view-history" hidden>
+      <div id="history-overview">
+        <div class="card chart-card" style="margin-bottom:24px">
+          <h3>Jobs per run</h3>
+          <div class="desc">Every run’s scored jobs, split at the 70 threshold.</div>
+          <div class="chart" id="chart-runs"></div>
+          <div class="legend"><span><i style="background:var(--bar)"></i>Strong match (70+)</span><span><i style="background:var(--bar-dim)"></i>Below 70</span></div>
+        </div>
+        <div class="section-head"><h2>Past runs</h2><span class="sub" id="runs-sub"></span></div>
+        <div class="runs" id="runs-list"></div>
+      </div>
+      <div id="history-run" hidden>
+        <div class="toolbar">
+          <button class="btn sm" data-action="close-run"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>All runs</button>
+          <span style="font-weight:600" id="run-title"></span>
+          <span class="right" style="color:var(--muted);font-size:13px" id="run-meta"></span>
+        </div>
+        <div class="list" id="run-jobs"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>Get a Job Bro runs by itself every week. Everything stays on this machine.</footer>
+
+  <div class="overlay" id="overlay" data-action="close-drawer"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true"></aside>
+
+  <dialog id="stop-dialog">
+    <h3>Stop the dashboard?</h3>
+    <p>The server shuts down to free up memory. Opening the link again starts it back up in a second or two.</p>
+    <div class="row">
+      <button class="btn" data-action="stop-cancel">Cancel</button>
+      <button class="btn destructive" data-action="stop-confirm">Stop server</button>
+    </div>
+  </dialog>
+
+  <div class="tip" id="tip"></div>
+  <div class="toasts" id="toasts"></div>
+
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
