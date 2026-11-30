@@ -1,0 +1,10 @@
+# Template: scheduler/install.sh fills in @PROJECT_DIR@ and copies the result
+# to ~/.config/systemd/user/. Edit this file, then re-run ./setup.sh.
+[Unit]
+Description=Get a Job Bro: weekly job hunt (agent.py) with notifications
+
+[Service]
+Type=oneshot
+ExecStart=@PROJECT_DIR@/scheduler/run_weekly.sh
+# Allow a long pipeline run; kill if it hangs beyond 3 hours.
+TimeoutStartSec=3h

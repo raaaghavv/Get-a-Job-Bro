@@ -1,0 +1,11 @@
+[Unit]
+Description=Get a Job Bro dashboard: listens on 8765 and starts the server on first visit
+
+[Socket]
+# Socket activation: systemd holds the port; the first connection starts
+# jobscraper-dashboard.service and hands it this socket. After "Stop server"
+# the service exits and the next visit starts it again.
+ListenStream=127.0.0.1:8765
+
+[Install]
+WantedBy=sockets.target

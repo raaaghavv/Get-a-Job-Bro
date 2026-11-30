@@ -1,0 +1,12 @@
+# Template: scheduler/install.sh fills in @PROJECT_DIR@.
+[Unit]
+Description=Get a Job Bro dashboard (FastAPI, started on demand by the socket)
+Requires=jobscraper-dashboard.socket
+After=jobscraper-dashboard.socket
+
+[Service]
+Type=simple
+WorkingDirectory=@PROJECT_DIR@
+ExecStart=@PROJECT_DIR@/.venv/bin/python server.py
+# The claude CLI usually lives in ~/.local/bin; "Run hunt" from the UI needs it.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin

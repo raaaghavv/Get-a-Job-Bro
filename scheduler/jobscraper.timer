@@ -1,0 +1,12 @@
+# Template: scheduler/install.sh fills in @ON_CALENDAR@ (default "Tue *-*-* 08:00:00").
+[Unit]
+Description=Get a Job Bro: weekly job hunt (@ON_CALENDAR@)
+
+[Timer]
+# Default Tuesday 08:00: a home day, and it catches Monday's postings (see README).
+OnCalendar=@ON_CALENDAR@
+# If the machine was asleep/off at that time, run when it wakes/boots.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
