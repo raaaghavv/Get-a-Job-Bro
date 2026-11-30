@@ -90,12 +90,16 @@ pytest
 
 ```
 agent.py          # 4-step pipeline (search config → scrape → analyze → cover letters)
-server.py         # FastAPI: /api/jobs, /api/status, /api/cover-letter, /api/run (SSE)
+server.py         # FastAPI: jobs, status, cover letters, run progress (SSE), shutdown
 ui/               # dashboard: index.html, styles.css, app.js, icons
 prompts/          # Claude prompt files for each AI step
+scheduler/        # weekly timer, on-demand dashboard, notifications (systemd)
+setup.sh          # one-command setup for a fresh Linux machine
+docs/             # README screenshot and icon
 CLAUDE.md         # your personal agent context (target roles, preferences); gitignored, create your own
 test_pipeline.py  # pipeline unit tests (Claude/Firecrawl mocked)
 test_server.py    # API tests
+conftest.py       # test setup (skips real backoff waits)
 ```
 
 ## Credits
